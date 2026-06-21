@@ -1,0 +1,45 @@
+.env
+.env.*
+!.env.example
+
+node_modules/
+ui/node_modules/
+ui/build/
+ui/.svelte-kit/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE / local agent state
+.cursor/
+
+# Runtime data (DB, uploads, credentials, artifacts)
+data/memory/*
+!data/memory/.gitkeep
+data/kanban/*
+!data/kanban/.gitkeep
+data/workspace/*
+!data/workspace/.gitkeep
+data/hiveade/
+data/worktrees/
+data/artifacts/
+data/bookmarks/
+data/qa/*
+!data/qa/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+
+# Keys & secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+credentials.json
+secrets/
+
+# Internal docs (may contain proprietary info)
+docs/*.docx

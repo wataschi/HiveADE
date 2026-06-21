@@ -1,0 +1,15 @@
+# Build context: корінь репозиторію (Railway Root Directory = /)
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY ui/package.json ui/package-lock.json* ./
+RUN npm ci || npm install
+COPY ui/ .
+RUN npm run build
+
+FROM nginx:1.27-alpine
+COPY ui/nginx.railway.conf.template /etc/nginx/templates/default.conf.template
+COPY ui/docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 8080
+ENTRYPOINT ["/docker-entrypoint.sh"]

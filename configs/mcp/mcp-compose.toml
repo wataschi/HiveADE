@@ -1,0 +1,23 @@
+# MCP Compose gateway config (Phase 2 / H)
+# See https://github.com/datalayer/mcp-compose
+
+[services.memory]
+command = "python"
+args = ["/app/mcp-servers/bridge-memory/server.py"]
+env.MEMORY_DIR = "/data/memory"
+
+[services.kanban]
+command = "python"
+args = ["/app/mcp-servers/bridge-kanban/server.py"]
+env.KANBAN_DB = "/data/kanban/kanban.db"
+
+[services.workspace]
+command = "python"
+args = ["/app/mcp-servers/bridge-workspace/server.py"]
+env.HIVEADE_WORKSPACE = "/workspace"
+
+[services.exec]
+command = "python"
+args = ["/app/mcp-servers/bridge-exec/server.py"]
+env.SANDBOX_MODE = "docker"
+env.SANDBOX_SHARED = "/app/sandbox-shared"

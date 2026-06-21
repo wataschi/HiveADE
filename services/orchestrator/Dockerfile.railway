@@ -1,0 +1,93 @@
+# HiveSpan all-in-one для Railway: orchestrator + UI в одному контейнері.
+# Окремий сервіс ui НЕ потрібен — публічний домен лише на orchestrator.
+
+FROM tailscale/tailscale:stable AS tailscale
+
+FROM node:22-alpine AS ui-build
+WORKDIR /ui
+COPY ui/package.json ui/package-lock.json* ./
+RUN npm ci || npm install
+COPY ui/ .
+RUN npm run build
+
+FROM python:3.12-slim AS py-builder
+WORKDIR /build
+COPY services/orchestrator/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt -t /install
+
+FROM python:3.12-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates bash ripgrep \
+        libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
+        libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir playwright \
+    && playwright install chromium
+
+COPY --from=tailscale /usr/local/bin/tailscale /usr/local/bin/tailscale
+COPY --from=tailscale /usr/local/bin/tailscaled /usr/local/bin/tailscaled
+
+WORKDIR /app
+
+COPY --from=py-builder /install /usr/local/lib/python3.12/site-packages
+COPY --from=ui-build /ui/dist /app/ui/dist
+
+ENV PYTHONPATH=/usr/local/lib/python3.12/site-packages:/app/sandbox-shared
+
+COPY services/orchestrator/app ./app
+COPY services/bridge-memory ./mcp-servers/bridge-memory
+COPY services/bridge-kanban ./mcp-servers/bridge-kanban
+COPY services/bridge-workspace ./mcp-servers/bridge-workspace
+COPY services/bridge-exec ./mcp-servers/bridge-exec
+COPY services/bridge-search ./mcp-servers/bridge-search
+COPY services/bridge-bookmarks ./mcp-servers/bridge-bookmarks
+COPY services/bridge-qa ./mcp-servers/bridge-qa
+COPY services/sandbox ./sandbox-shared/sandbox
+COPY configs/agents ./configs/agents
+COPY configs/scaffolds ./configs/scaffolds
+COPY configs/mcp ./configs/mcp
+COPY scripts ./scripts
+
+RUN chmod +x /app/scripts/railway-entrypoint.sh
+
+ENV PYTHONUNBUFFERED=1 \
+    UI_DIST=/app/ui/dist \
+    AGENTS_CONFIG_DIR=/app/configs/agents \
+    HIVEADE_DATA_ROOT=/data \
+    HIVEADE_WORKSPACE=/data/workspace \
+    HIVEADE_DB=/data/hiveade/hiveade.db \
+    WORKTREES_DIR=/data/worktrees \
+    MEMORY_DIR=/data/memory \
+    KANBAN_DB=/data/kanban/kanban.db \
+    BOOKMARKS_DB=/data/bookmarks/bookmarks.db \
+    QA_DB=/data/qa/qa.db \
+    QA_EVIDENCE_DIR=/data/qa/evidence \
+    UPLOADS_DIR=/data/hiveade/uploads \
+    SANDBOX_SHARED=/app/sandbox-shared \
+    BRIDGE_MEMORY_COMMAND=python \
+    BRIDGE_MEMORY_ARGS=/app/mcp-servers/bridge-memory/server.py \
+    BRIDGE_KANBAN_COMMAND=python \
+    BRIDGE_KANBAN_ARGS=/app/mcp-servers/bridge-kanban/server.py \
+    BRIDGE_WORKSPACE_ARGS=/app/mcp-servers/bridge-workspace/server.py \
+    BRIDGE_EXEC_ARGS=/app/mcp-servers/bridge-exec/server.py \
+    BRIDGE_SEARCH_ARGS=/app/mcp-servers/bridge-search/server.py \
+    BRIDGE_BOOKMARKS_ARGS=/app/mcp-servers/bridge-bookmarks/server.py \
+    BRIDGE_QA_ARGS=/app/mcp-servers/bridge-qa/server.py \
+    SANDBOX_MODE=process \
+    SHELL=/bin/bash \
+    VECTOR_MEMORY_ENABLED=true \
+    EMBEDDING_MODEL=text-embedding-bge-m3 \
+    EMBEDDING_DIMS=1024 \
+    EMBEDDING_OFFLINE=false \
+    EMBEDDING_RECOVERY_INTERVAL_SECONDS=120 \
+    DEV_PIPELINE_ENABLED=true \
+    SURGICAL_PATCH_ONLY=true
+
+EXPOSE 8080
+
+HEALTHCHECK --interval=15s --timeout=5s --retries=5 --start-period=60s \
+    CMD python -c "import os,urllib.request; urllib.request.urlopen('http://127.0.0.1:'+os.environ.get('PORT','8080')+'/health')" || exit 1
+
+ENTRYPOINT ["/app/scripts/railway-entrypoint.sh"]

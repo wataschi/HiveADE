@@ -1,0 +1,23 @@
+use_default_settings: true
+
+general:
+  instance_name: "HiveSpan Search"
+  debug: false
+
+server:
+  # Перевизначається змінною середовища SEARXNG_SECRET
+  secret_key: "change-me-random-string"
+  limiter: false
+  image_proxy: false
+  public_instance: false
+
+search:
+  safe_search: 0
+  autocomplete: ""
+  # json потрібен для API-доступу з bridge-search MCP
+  formats:
+    - html
+    - json
+
+ui:
+  static_use_hash: true

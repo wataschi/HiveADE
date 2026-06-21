@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess Game for 2 Players</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center p-4 gap-4">
+  <header class="w-full max-w-xl flex flex-wrap items-center justify-between gap-3 bg-slate-900/80 border border-slate-700 rounded-xl px-4 py-3 shadow-lg">
+    <h1 class="text-lg font-bold text-sky-400 tracking-wide">Chess Game for 2 Players</h1>
+    <p id="status" class="text-sm font-medium px-3 py-1 rounded-md bg-slate-800 text-sky-200">Хід білих</p>
+    <button id="newGame" type="button" class="px-4 py-1.5 rounded-md bg-sky-700 hover:bg-sky-600 text-sm font-semibold transition-colors">
+      Нова гра
+    </button>
+  </header>
+
+  <div class="board-wrap">
+    <div id="board" class="board" aria-label="Шахова дошка 8 на 8"></div>
+  </div>
+
+  <section class="w-full max-w-xl">
+    <h2 class="text-xs uppercase tracking-wider text-slate-500 mb-1">Історія ходів</h2>
+    <ol id="history" class="text-xs text-slate-300 list-decimal pl-5 max-h-24 overflow-y-auto"></ol>
+  </section>
+</body>
+</html>

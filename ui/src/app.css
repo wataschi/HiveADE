@@ -1,0 +1,266 @@
+@import "@xterm/xterm/css/xterm.css";
+
+:root {
+  --bg-deep: #0b0e14;
+  --bg-panel: #12161f;
+  --bg-elevated: #1a2030;
+  --border: #2a3348;
+  --text: #e6eaf2;
+  --text-muted: #8b95a8;
+  --accent: #6ee7b7;
+  --accent-dim: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
+  --radius: 8px;
+  --gap: 10px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-deep);
+  color: var(--text);
+  overflow: hidden;
+}
+
+button, input, textarea, select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 12px;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  background: #242b3d;
+  border-color: #3d4a66;
+}
+
+button.primary {
+  background: #064e3b;
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+
+button.primary:hover:not(:disabled) {
+  background: #065f46;
+}
+
+button.danger {
+  background: #450a0a;
+  border-color: var(--danger);
+  color: #fecaca;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.panel-header .title {
+  color: var(--accent);
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--gap);
+}
+
+.error-text {
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.scroll-y {
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbars */
+:root {
+  --scrollbar-size: 8px;
+  --scrollbar-track: rgba(11, 14, 20, 0.85);
+  --scrollbar-thumb: #2a3348;
+  --scrollbar-thumb-hover: #3d4a66;
+  --scrollbar-thumb-active: #34d399;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #324055, var(--scrollbar-thumb));
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #3f506c, var(--scrollbar-thumb-hover));
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(180deg, #2d6a4f, var(--scrollbar-thumb-active));
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+.panel-body,
+.scroll-y {
+  scrollbar-gutter: stable;
+}
+
+.xterm-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) #12161f;
+}
+
+.xterm-viewport::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+}
+
+.xterm-viewport::-webkit-scrollbar-track {
+  background: #12161f;
+}
+
+.xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid #12161f;
+  border-radius: 999px;
+}
+
+.xterm-viewport::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+body.is-resizing,
+body.is-resizing * {
+  user-select: none !important;
+}
+
+body.is-resizing[data-resize-dir="col"],
+body.is-resizing[data-resize-dir="col"] * {
+  cursor: col-resize !important;
+}
+
+body.is-resizing[data-resize-dir="row"],
+body.is-resizing[data-resize-dir="row"] * {
+  cursor: row-resize !important;
+}
+
+/* ── Mobile: одна панель на екран, свайп між панелями ── */
+@media (max-width: 768px) {
+  .mobile-layout .tree {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mobile-layout .tree.h,
+  .mobile-layout .tree.v {
+    flex-direction: column;
+  }
+
+  .mobile-layout .slot {
+    position: absolute;
+    inset: 0;
+    flex-basis: 100% !important;
+    flex-grow: 1 !important;
+  }
+
+  .mobile-layout .slot:not(:has(.pane.active)) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .mobile-layout .slot:has(.pane.active) {
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 1;
+  }
+
+  .mobile-layout .handle {
+    display: none;
+  }
+
+  /* Тип панелі — у MobilePaneNav; зайва смуга лише з’їдає висоту */
+  .mobile-layout .pane-bar {
+    display: none;
+  }
+
+  .mobile-layout .pane {
+    border-radius: 10px;
+  }
+
+  .mobile-layout .pane-content {
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-layout input[type="text"],
+  .mobile-layout input[type="number"],
+  .mobile-layout textarea {
+    font-size: 16px; /* запобігає zoom на iOS */
+  }
+}

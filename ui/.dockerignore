@@ -1,0 +1,5 @@
+node_modules
+dist
+.svelte-kit
+_gen*.py
+*.log

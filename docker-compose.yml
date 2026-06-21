@@ -1,0 +1,85 @@
+﻿services:
+  orchestrator:
+    build:
+      context: .
+      dockerfile: services/orchestrator/Dockerfile
+    ports:
+      - "${ORCHESTRATOR_PORT:-8000}:8000"
+      # Діапазон для dev-серверів, які агент запускає через start_server
+      - "7500-7509:7500-7509"
+    env_file:
+      - .env
+    environment:
+      HIVEADE_WORKSPACE: /workspace
+      MEMORY_DIR: /data/memory
+      KANBAN_DB: /data/kanban/kanban.db
+      BOOKMARKS_DB: /data/bookmarks/bookmarks.db
+      QA_DB: /data/qa/qa.db
+      QA_EVIDENCE_DIR: /data/qa/evidence
+      HIVEADE_DB: /data/hiveade/hiveade.db
+      WORKTREES_DIR: /data/worktrees
+      AGENTS_CONFIG_DIR: /app/configs/agents
+      BRIDGE_MEMORY_ARGS: /app/mcp-servers/bridge-memory/server.py
+      BRIDGE_KANBAN_ARGS: /app/mcp-servers/bridge-kanban/server.py
+      BRIDGE_WORKSPACE_ARGS: /app/mcp-servers/bridge-workspace/server.py
+      BRIDGE_EXEC_ARGS: /app/mcp-servers/bridge-exec/server.py
+      BRIDGE_SEARCH_ARGS: /app/mcp-servers/bridge-search/server.py
+      BRIDGE_BOOKMARKS_ARGS: /app/mcp-servers/bridge-bookmarks/server.py
+      BRIDGE_QA_ARGS: /app/mcp-servers/bridge-qa/server.py
+      SEARXNG_URL: http://searxng:8080
+      SANDBOX_MODE: ${SANDBOX_MODE:-process}
+    volumes:
+      - ./data/workspace:/workspace
+      - ./data/memory:/data/memory
+      - ./data/kanban:/data/kanban
+      - ./data/bookmarks:/data/bookmarks
+      - ./data/qa:/data/qa
+      - ./data/hiveade:/data/hiveade
+      - ./data/worktrees:/data/worktrees
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      searxng:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    restart: unless-stopped
+
+  searxng:
+    image: searxng/searxng:latest
+    volumes:
+      - ./configs/searxng:/etc/searxng:rw
+    environment:
+      SEARXNG_BASE_URL: http://searxng:8080/
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-change-me-random-string}
+    ports:
+      - "${SEARXNG_PORT:-8888}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    restart: unless-stopped
+
+  # Phase 4 — BridgeVoice stub (optional profile)
+  voice:
+    profiles: ["voice"]
+    image: alpine:3.20
+    command: ["sh", "-c", "echo BridgeVoice profile reserved; see docs/PHASE4.md && sleep infinity"]
+    restart: "no"
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "${UI_PORT:-8080}:8080"
+    depends_on:
+      orchestrator:
+        condition: service_healthy
+    restart: unless-stopped
